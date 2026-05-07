@@ -41,7 +41,7 @@ async def _get_or_404(model, resource_id: int, label: str):
 
 @router.post("/posts")
 async def create_post(data: PostCreate, current_user: User = Depends(login_required)):
-    post = await Post.create(**_payload(data, {"merchant_id": "merchant_id", "va_id": "va_id"}))
+    post = await Post.create(**_payload(data, {"merchant_id": current_user.id, "va_id": "va_id"}))
     return {"message": "Post created successfully", "data": serialize_post(post)}
 
 

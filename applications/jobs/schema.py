@@ -14,8 +14,8 @@ class ORMBase(BaseModel):
 class PostCreate(BaseModel):
     title: str
     description: Optional[str] = None
-    merchant_id: UUID
-    va_id: UUID
+    merchant_id: Optional[UUID] = None
+    va_id: Optional[UUID] = None
     task_type: Optional[str] = None
     experience_level: Optional[str] = None
     status: Optional[str] = "open"

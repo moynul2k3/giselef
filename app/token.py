@@ -38,8 +38,8 @@ def _safe_bool(value, default_value: bool) -> bool:
 SECRET_KEY = settings.SECRET_KEY or "dev-secret-key-change-me"
 REFRESH_SECRET_KEY = getattr(settings, "REFRESH_SECRET_KEY", None) or f"{SECRET_KEY}:refresh"
 ALGORITHM = getattr(settings, "JWT_ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = _safe_int_setting("ACCESS_TOKEN_EXPIRE_MINUTES", 60)
-REFRESH_TOKEN_EXPIRE_DAYS = _safe_int_setting("REFRESH_TOKEN_EXPIRE_DAYS", 7)
+ACCESS_TOKEN_EXPIRE_MINUTES = _safe_int_setting("ACCESS_TOKEN_EXPIRE_MINUTES", 60*24*30)
+REFRESH_TOKEN_EXPIRE_DAYS = _safe_int_setting("REFRESH_TOKEN_EXPIRE_DAYS", 60)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login_auth2/", auto_error=False)
 

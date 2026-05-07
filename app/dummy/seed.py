@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from applications.communication.models import ChatSession, Message, Notification
+from applications.communication.models import ChatSession
 from applications.feedback.models import ReviewAndRating
 from applications.jobs.models import CancellationRequest, Post, Proposal, SavedPost, Task
 from applications.profiles.models import Education, Language, PaymentInfo, StoreProfile, VAProfile, WorkExperience
@@ -260,40 +260,40 @@ async def _seed_jobs(users: dict[str, User]) -> dict[str, object]:
     }
 
 
-async def _seed_communication(users: dict[str, User]) -> dict[str, object]:
-    now = _utc_now()
-    session, _ = await ChatSession.get_or_create(
-        user1=users["merchant"],
-        user2=users["va"],
-        defaults={
-            "is_active": True,
-            "last_message_at": now,
-        },
-    )
-    message, _ = await Message.get_or_create(
-        from_user=users["merchant"],
-        to_user=users["va"],
-        text="Can you share a timeline for the listing work?",
-        defaults={
-            "from_name": "Mona Merchant",
-            "to_name": "Victor Assistant",
-            "is_delivered": True,
-            "reactions": [{"emoji": "thumbs_up", "by": str(users["va"].id)}],
-        },
-    )
-    notification, _ = await Notification.get_or_create(
-        user=users["va"],
-        title="New project message",
-        defaults={
-            "body": "You have a new message from Mona Merchant.",
-            "is_read": False,
-        },
-    )
-    return {
-        "chat_session": session,
-        "message": message,
-        "notification": notification,
-    }
+# async def _seed_communication(users: dict[str, User]) -> dict[str, object]:
+#     now = _utc_now()
+#     session, _ = await ChatSession.get_or_create(
+#         user1=users["merchant"],
+#         user2=users["va"],
+#         defaults={
+#             "is_active": True,
+#             "last_message_at": now,
+#         },
+#     )
+#     message, _ = await Message.get_or_create(
+#         from_user=users["merchant"],
+#         to_user=users["va"],
+#         text="Can you share a timeline for the listing work?",
+#         defaults={
+#             "from_name": "Mona Merchant",
+#             "to_name": "Victor Assistant",
+#             "is_delivered": True,
+#             "reactions": [{"emoji": "thumbs_up", "by": str(users["va"].id)}],
+#         },
+#     )
+#     notification, _ = await Notification.get_or_create(
+#         user=users["va"],
+#         title="New project message",
+#         defaults={
+#             "body": "You have a new message from Mona Merchant.",
+#             "is_read": False,
+#         },
+#     )
+#     return {
+#         "chat_session": session,
+#         "message": message,
+#         "notification": notification,
+#     }
 
 
 async def _seed_feedback(users: dict[str, User]) -> dict[str, object]:
@@ -340,12 +340,12 @@ async def seed_all_dummy_data() -> None:
     users = await _seed_users()
     profiles = await _seed_profiles(users)
     jobs = await _seed_jobs(users)
-    communication = await _seed_communication(users)
+    #communication = await _seed_communication(users)
     feedback = await _seed_feedback(users)
     site = await _seed_site(users)
 
     print(
         "[dummy] seeding completed "
         f"(users={len(users)}, profiles={len(profiles)}, jobs={len(jobs)}, "
-        f"communication={len(communication)}, feedback={len(feedback)}, site={len(site)})"
+        #f"communication={len(communication)}, feedback={len(feedback)}, site={len(site)})"
     )
