@@ -56,6 +56,45 @@ class WSConnection:
             "last_message_at": self.last_message_at.isoformat(),
             "message_count": self.message_count
         }
+    
+
+    async def _send_chat_push_notification(
+        self,
+        to_id: str,
+        from_name: str,
+        text: Optional[str],
+        media_type: Optional[str]
+    ) -> None:
+        """
+        Fire a push notification when the recipient is offline.
+        Called automatically by send_message() — like WhatsApp/Messenger.
+        """
+        try:
+            from routes.communication.notifications import send_notification, NotificationIn
+
+            # Build the notification body like WhatsApp does
+            if text:
+                body = text if len(text) <= 100 else text[:97] + "..."
+            elif media_type == "image":
+                body = "📷 Sent you a photo"
+            elif media_type == "video":
+                body = "🎥 Sent you a video"
+            elif media_type == "audio":
+                body = "🎵 Sent you a voice message"
+            else:
+                body = "Sent you a message"
+
+            await send_notification(NotificationIn(
+                user_id=to_id,
+                title=from_name or "New Message",
+                body=body,
+            ))
+
+            logger.info(f"Push notification sent to offline user {to_id}")
+
+        except Exception as e:
+            # Never let push failure break the message flow
+            logger.error(f"Failed to send chat push notification: {str(e)}")
 
 
 class ProductionConnectionManager:
@@ -579,7 +618,18 @@ class ProductionConnectionManager:
                     await msg.save()
                 else:
                     self.disconnect(to_id, ConnectionPurpose.MESSAGING.value)
+                    try:
+                        await self._send_chat_push_notification(to_id, from_name, text, media_type)
+                    except:
+                        pass
                     return False
+            else:
+                # ⬅️ Recipient is offline — fire push notification
+                try:
+                    await self._send_chat_push_notification(to_id, from_name, text, media_type)
+                except:
+                    pass
+
             # Offline: remains is_delivered=False, will deliver on connect
 
             return True

@@ -40,7 +40,6 @@ async def chat_endpoint(
     Message format (send):
     {
         "action": "send",
-        "to_type": "customers",
         "to_id": "456",
         "text": "Hello!",
         "from_name": "John",
@@ -78,7 +77,6 @@ async def chat_endpoint(
     Message received:
     {
         "type": "messaging",
-        "from_type": "riders",
         "from_id": "123",
         "from_name": "John Rider",
         "text": "Hello!",

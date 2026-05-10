@@ -2,6 +2,7 @@ from enum import Enum
 
 from passlib.context import CryptContext
 from tortoise import fields, models
+import uuid
 
 pwd_context = CryptContext(schemes=["pbkdf2_sha256", "bcrypt"], deprecated="auto")
 
@@ -110,3 +111,32 @@ class IsBanned(models.Model):
 
     class Meta:
         table = "isBanned"
+
+
+
+
+class PushNotification(models.Model):
+    id = fields.UUIDField(pk=True, default=uuid.uuid4)
+    user = fields.ForeignKeyField("models.User", related_name="notifications")
+    title = fields.CharField(max_length=255, null=True)
+    body = fields.TextField(null=True)
+    created_at = fields.DatetimeField(auto_now_add=True)
+    is_read = fields.BooleanField(default=False)
+
+    class Meta:
+        table = "notifications"
+
+class NotificationSetting(models.Model):
+    id = fields.UUIDField(pk=True, default=uuid.uuid4)
+    user = fields.ForeignKeyField("models.User", related_name="notification_settings")
+    is_enabled = fields.BooleanField(default=True)
+
+    class Meta:
+        table = "notification_settings"
+
+class DeviceToken(models.Model):
+    id = fields.IntField(pk=True)
+    user_id = fields.IntField()
+    token = fields.CharField(max_length=256)
+    platform = fields.CharField(max_length=32)
+    created_at = fields.DatetimeField(auto_now_add=True)
