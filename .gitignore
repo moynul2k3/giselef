@@ -1,7 +1,5 @@
 # VSCode settings
-.vscode/
 media/
-.env
 .idea
 **/.idea/
 *.iml
@@ -21,8 +19,6 @@ migrations/models/
 
 # Environment filesgit add
 .env/
-.env.local
-.env
 
 # Build and packaging
 *.pyc
@@ -57,3 +53,5 @@ Thumbs.db
 # Optional: if you use Aerich
 aerich.ini
 aerich/
+config.bat
+node_modules
